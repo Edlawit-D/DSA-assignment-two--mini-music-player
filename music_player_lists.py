@@ -103,7 +103,7 @@ class singly_linked_playlist:
             if song_eg.next.song.song_ID==song_ID:
                 target=song_eg.next
                 if self.current==target:
-                    self.current = target.next if target.next else song_eg
+                    self.current = target.next
                 song_eg.next=target.next
                 if target==self.tail:
                     self.tail=song_eg
@@ -216,7 +216,7 @@ class Doubly_linked_playlist:
         return True
     def add_song(self, song:Song):
         if self.head==None:
-            if song.valid_song(song):
+            if self.valid_song(song):
                 self.head=self.tail=DoublyNode(song)
                 self.current=self.head
                 self.size=1
@@ -227,7 +227,7 @@ class Doubly_linked_playlist:
             while song_eg.next:
                 song_eg=song_eg.next
             new_song=DoublyNode(song,next=None, prev=song_eg)
-            song.eg.next=new_song
+            song_eg.next=new_song
             self.tail=new_song
             self.size+=1
             return
@@ -277,7 +277,7 @@ class Doubly_linked_playlist:
         while song_eg.next:
             if song_eg.next.song.song_ID==song_ID:
                 target=song_eg.next
-                if song_eg.current==target:
+                if self.current==target:
                     self.current=target.next
                 song_eg.next=target.next
                 if target.next:
@@ -334,7 +334,7 @@ class Doubly_linked_playlist:
         song_eg=self.head
         output=""
         while song_eg:
-            output+=str(song_eg.song)+ "<--->"+"/n"#"/n" is optional, I added it since the songs may be longer than other data types, they amy need more space so that to make the code cleaner...
+            output+=str(song_eg.song)+ "<--->"+"\n"#"\n" is optional, I added it since the songs may be longer than other data types, they amy need more space so that to make the code cleaner...
             song_eg=song_eg.next
         return output
     
@@ -367,7 +367,191 @@ class Doubly_linked_playlist:
         self.head=prev
         self.tail=old_head
         
-
+#since Circular linked list has no additional attributes as Doubly linkedlist do, we can use the same Node as we used for the singly linked list, so there is no need to create another node
         
+class circular_linked_playlist:
+    def __init__(self):
+        self.head=None
+        self.tail=None
+        self.size=0
+        self.current=None
+        
+    def valid_song(self, song:Song):
+        if isinstance(song, Song)==False:
+            print("Invalid song: please provide a 'Song' object.")
+            return False
+        if song.song_ID=="" or song.title=="" or song.artist=="" or song.album=="" or song.duration=="":
+            print("Invalid song: a typical song object should have a valid id,title,artist,album and duration")
+            return False
+        if not isinstance(song.song_ID, (int, str)) or not isinstance(song.title, str) or not isinstance(song.artist, str) or not isinstance(song.album, str) or not isinstance(song.duration, int):
+            print("Invalid song: a typical song object should have a valid id,title,artist,album and duration")
+            return False
+        if song.duration<=0:
+            print("invalid song: duration must be positive")
+            return False
+        if self.head==None:
+            return True
+        song_eg= self.head
+        while song_eg:#to show that it never becomes false, unless there is a break statement, we can do while True: but it works same way as this one
+            if song_eg.song.song_ID==song.song_ID:
+                print("Invalid song: a song can only have a unique id")
+                return False
+            song_eg=song_eg.next
+            if song_eg==self.head:
+                break#to avoid infinite loop since it is circular loop it may continue to go since there is no node whose  next valueis none
+        return True
+    
+    def add_song(self,song:Song):
+        if self.head==None:
+            if self.valid_song(song):
+                self.head=self.tail=Node(song)
+                self.tail.next=self.head
+                self.current=self.head
+                self.size=1 
+                return
+            print("invalid song")
+            return  
+        song_eg=self.head 
+        if self.valid_song(song):
+            while song_eg.next != self.head:
+                song_eg=song_eg.next
+            new_song=Node(song, next=self.head)
+            song_eg.next=new_song
+            self.tail=new_song
+            self.size += 1
+            return
+    
+    def insert_song(self, position, song):
+        if position<0 or position>self.size:
+            return False
+        if self.valid_song(song):
+            if position==self.size:
+                self.add_song(song)
+                return
+            if position==0:
+                new_song=Node(song, next=self.head)
+                self.head=new_song
+                self.tail.next=self.head
+                self.size+=1
+                return
+            default_position=0
+            song_eg=self.head
+            while song_eg:#we can while true: right here as well for the same reason we would have done at the add_song method
+                if default_position==position-1:#if we want to insert a song we should specify the next attribute of the previous one for that we should access the previous value
+                    new_song=Node(song,next=song_eg.next)
+                    song_eg.next=new_song
+                    self.size+=1
+                    return
+                song_eg=song_eg.next
+                default_position+=1
+                if song_eg==self.head:
+                    break
+        return("invalid song")
+    
+    def remove_song(self, song_ID):
+        if self.head==None:
+            print("empty playlist!")
+            return
+        if self.head.song.song_ID==song_ID:
+            if self.size==1:
+                self.head=None
+                self.tail=None 
+                self.current=None 
+                self.size=0
+                return
+            if self.current==self.head:
+                self.current=self.head.next
+            self.head=self.head.next
+            self.tail.next=self.head
+            self.size -=1
+            return
+        song_eg=self.head
+        while song_eg.next!=self.head:
+            if song_eg.next.song.song_ID==song_ID:
+                target=song_eg.next
+                if self.current==target:
+                    self.current = target.next
+                song_eg.next=target.next
+                if target==self.tail:
+                    self.tail=song_eg
+                    self.tail.next=self.head
+                self.size-=1
+                return
+            song_eg=song_eg.next
+        print("Song not found!")
+        
+    def search_song(self, title):
+        if self.head==None:
+            print("empty playlist!")
+            return []
+        matches=[]
+        song_eg=self.head
+        while song_eg:#would do while true:
+            if song_eg.song.title.lower()==title.lower():
+                matches.append(song_eg.song)
+            song_eg=song_eg.next
+            if song_eg==self.head:
+                break
+        return matches
+
+    
+    def current_song(self):
+        if self.current==None:
+            print("empty playlist!")
+            return
+        return self.current.song
+    
+    def next_song(self):
+        if self.current==None:
+            print("empty playlist!")
+            return
+        self.current=self.current.next
+        return self.current.song
+    
+    def display_playlist(self):
+        if self.head==None:
+            print("empty playlist!")
+            return ""
+        song_eg=self.head
+        output=""
+        while song_eg:#can do while True:
+            output+=str(song_eg.song)+"--->"+"\n"
+            song_eg=song_eg.next
+            if song_eg==self.head:
+                break
+        return output
+        
+    def total_duration(self):
+        if self.head==None:
+            print("empty playlist!")
+            return 0
+        total_duration=0
+        song_eg=self.head
+        while song_eg:#while True
+            total_duration+=song_eg.song.duration
+            song_eg=song_eg.next
+            if song_eg==self.head:
+                break
+        return total_duration
+    
+    def reverse_playlist(self):
+        if self.head==None:
+            print("empty playlist!")
+            return
+        if self.size==1:
+            return self.head.song
+        prev=self.tail#didnt do prev=None like other cases cause we want the old head(new tail) to point to the tail(new head)
+        current=self.head
+        old_head=self.head
+        while current:#while True:
+            next_song=current.next
+            current.next=prev
+            prev=current
+            current=next_song
+            if current==old_head:
+                break
+        self.head=prev
+        self.tail=old_head
+        self.tail.next=self.head                       
             
             
