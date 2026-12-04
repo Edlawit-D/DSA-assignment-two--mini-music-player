@@ -103,7 +103,7 @@ class singly_linked_playlist:
             if song_eg.next.song.song_ID==song_ID:
                 target=song_eg.next
                 if self.current==target:
-                    self.current = target.next
+                    self.current = target.next if target.next else song_eg #"if target.next else song_eg" is there because when we remove a music, if the current pointer is pointing to the vlaue being removed, we want the current poiter to point the next value which is after it, but if there is no next value we want it to refer the previous one which in this case is song_eg
                 song_eg.next=target.next
                 if target==self.tail:
                     self.tail=song_eg
@@ -214,6 +214,7 @@ class Doubly_linked_playlist:
                 return False
             song_eg=song_eg.next
         return True
+    
     def add_song(self, song:Song):
         if self.head==None:
             if self.valid_song(song):
@@ -222,8 +223,9 @@ class Doubly_linked_playlist:
                 self.size=1
                 return
             print("Invalid song!")
+            return
         song_eg=self.head
-        if song.valid_song(song):
+        if self.valid_song(song):
             while song_eg.next:
                 song_eg=song_eg.next
             new_song=DoublyNode(song,next=None, prev=song_eg)
@@ -278,7 +280,7 @@ class Doubly_linked_playlist:
             if song_eg.next.song.song_ID==song_ID:
                 target=song_eg.next
                 if self.current==target:
-                    self.current=target.next
+                    self.current=target.next if target.next else song_eg #The same reason as the remove_song at singly linked list made us add this one as well
                 song_eg.next=target.next
                 if target.next:
                     target.next.prev=song_eg
@@ -470,7 +472,7 @@ class circular_linked_playlist:
             if song_eg.next.song.song_ID==song_ID:
                 target=song_eg.next
                 if self.current==target:
-                    self.current = target.next
+                    self.current = target.next if target.next else song_eg #The same reason as the remove_song at singly linked list made us add this one as well
                 song_eg.next=target.next
                 if target==self.tail:
                     self.tail=song_eg
