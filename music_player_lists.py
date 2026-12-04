@@ -1,0 +1,185 @@
+class Song:
+    def __init__(self, song_ID:int|str, title:str, artist:str, album:str, duration:int):#define class of songs with its attributes and datatypes for the attributes
+        self.song_ID = song_ID
+        self.title = title
+        self.artist = artist
+        self.album = album
+        self.duration = duration
+    def __str__(self):
+        return f"Song ID: {self.song_ID}, Title: {self.title}, Artist: {self.artist}, Album: {self.album}, Duration: {self.duration} seconds"
+    #this method returns a string representation of the song object with its attributes formatted in a readable way other wise python will return the memory location of the object when we print the object
+    
+class Node:
+    def __init__(self, song:Song, next=None):#using song:Song but not just song=None is to specify that song is an instance of a class called Song
+        self.song = song
+        self.next = next
+    
+class singly_linked_playlist:
+    def __init__(self):
+            self.head=None
+            self.tail=None 
+            self.current=None 
+            self.size=0
+    
+    def valid_song(self, song:Song):
+        if isinstance(song, Song)==False:
+            print("Invalid song: please provide a 'Song' object.")
+            return False
+        if song.song_ID=="" or song.title=="" or song.artist=="" or song.album=="" or song.duration=="":
+            print("Invalid song: a typical song object should have a valid id,title,artist,album and duration")
+            return False
+        if not isinstance(song.song_ID, (int, str)) or not isinstance(song.title, str) or not isinstance(song.artist, str) or not isinstance(song.album, str) or not isinstance(song.duration, int):
+            print("Invalid song: a typical song object should have a valid id,title,artist,album and duration")
+            return False
+        if song.duration<=0:
+            print("invalid song: duration must be positive")
+            return False
+        song_eg= self.head
+        while song_eg:
+            if song_eg.song.song_ID==song.song_ID:
+                print("Invalid song: a song can only have a unique id")
+                return False
+            song_eg=song_eg.next
+        return True
+    
+    def add_song(self, song:Song):
+        if self.head==None:
+            if self.valid_song(song):
+                self.head=self.tail=Node(song)
+                self.current=self.head
+                self.size=1
+                return
+            print("Invalid song")
+            return
+        song_eg=self.head
+        if self.valid_song(song):
+            while song_eg.next:
+                song_eg=song_eg.next
+            song_eg.next=Node(song)
+            self.tail=song_eg.next
+            self.size+=1
+            return
+    
+    def insert_song(self, position, song):
+        if position<0 or position>self.size:
+            return False
+        if self.valid_song(song):
+            if position==self.size:
+                self.add_song(song)
+                return
+            if position==0:
+                new_song=Node(song, next=self.head)
+                self.head=new_song
+                self.size+=1
+                return
+            default_position=0
+            song_eg=self.head
+            while song_eg:
+                if default_position==position-1:#if we want to insert a song we should specify the next attribute of the previous one for that we should access the previous value
+                    new_song=Node(song,next=song_eg.next)
+                    song_eg.next=new_song
+                    self.size+=1
+                    return
+                song_eg=song_eg.next
+                default_position+=1
+        return("invalid song")
+    
+    def remove_song(self, song_ID):
+        if self.head==None:
+            print("empty playlist!")
+            return
+        if self.head.song.song_ID==song_ID:
+            if self.current==self.head:
+                self.current=self.head.next
+            self.head=self.head.next
+            if self.head==None:
+                self.tail=None
+            self.size-=1
+            return
+        song_eg=self.head
+        while song_eg.next:
+            if song_eg.next.song.song_ID==song_ID:
+                target=song_eg.next
+                if self.current==target:
+                    self.current = target.next if target.next else song_eg
+                song_eg.next=target.next
+                if target==self.tail:
+                    self.tail=song_eg
+                self.size-=1
+                return
+            song_eg=song_eg.next
+        print("Song not found!")
+
+    
+    def search_song(self, title):
+        if self.head==None:
+            print("empty playlist!")
+            return []
+        matches=[]
+        song_eg=self.head
+        while song_eg:
+            if song_eg.song.title.lower()==title.lower():
+                matches.append(song_eg.song)
+            song_eg=song_eg.next
+        return matches
+
+    
+    def current_song(self):
+        if self.current==None:
+            print("empty playlist!")
+            return
+        return self.current.song
+    
+    def next_song(self):
+        if self.current==None:
+            print("empty playlist!")
+            return
+        if self.current.next==None:
+            print("End of playlist reached!")
+            return self.current.song
+        self.current=self.current.next
+        return self.current.song
+    
+    def display_playlist(self):
+        if self.head==None:
+            print("empty playlist!")
+            return ""
+        song_eg=self.head
+        output=""
+        while song_eg:
+            output+=str(song_eg.song)+"--->"+"\n"
+            song_eg=song_eg.next
+        return output
+        
+    def total_duration(self):
+        if self.head==None:
+            print("empty playlist!")
+            return 0
+        total_duration=0
+        song_eg=self.head
+        while song_eg:
+            total_duration+=song_eg.song.duration
+            song_eg=song_eg.next
+        return total_duration
+    
+    def reverse_playlist(self):
+        if self.head==None:
+            print("empty playlist!")
+            return
+        if self.size==1:
+            return self.head.song
+        prev=None
+        current=self.head
+        old_head=self.head
+        while current:
+            next_song=current.next
+            current.next=prev
+            prev=current
+            current=next_song
+        self.head=prev
+        self.tail=old_head#first do the next of the current to point the the current and the next of the next to point the next, doing this to all reverses the arrows then setting self.head=prev points to the last elemt that the prev is holding which we want as head
+
+
+
+            
+            
