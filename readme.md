@@ -17,3 +17,5 @@ Open the folder, open the music_player_test.py and run it, the output will be on
 # Expected outcome
 The test will run automated assert using the sample data I have already created at the test file(a,b,c,d), check all possible scenarios in all the three implementations, prints "ALL AUTOMATED ASSERTION TESTS PASSED SUCCESSFULLY!", after that there are the demonstration examples at section 7 (=== SECTION 7 DEMONSTRATION ===)
 
+#Edlawit Desalegn UGR/4703/17
+
