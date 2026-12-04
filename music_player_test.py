@@ -168,7 +168,7 @@ def test_navigation_differences():
 
 
 def run_section_7_demo():
-    """Runs and prints the Section 7 demonstration."""
+    #Runs and prints the Section 7 demonstration at the pdf
     print("\n=== SECTION 7 DEMONSTRATION ===")
     a, b, c, _ = make_sample_songs()
     pl = Doubly_linked_playlist()
